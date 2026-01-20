@@ -12,7 +12,7 @@ class AppConfig {
   // ═══════════════════════════════════════════════════════════════════════════
   static String get baseUrl {
     return switch (_env) {
-      Environment.dev => 'http://localhost:8080/api/v1',
+      Environment.dev => 'http://192.168.1.117:8080/api/v1',
       Environment.staging => 'https://staging-api.anchorapp.io/api/v1',
       Environment.prod => 'https://api.anchorapp.io/api/v1',
     };
@@ -22,11 +22,14 @@ class AppConfig {
   // 1. AUTHENTICATION (5 endpoints)
   // ═══════════════════════════════════════════════════════════════════════════
   static String get authGoogle => '/auth/google';
+  static String get authDevLogin => '/auth/dev-login'; // Added
   static String get authMe => '/auth/me';
   static String get authSetUsername => '/auth/username';
   static String get authCheckUsername =>
       '/auth/username/check'; // ?username=xxx
   static String get authRefresh => '/auth/refresh';
+  static String get authLogout => '/auth/logout'; // Added
+  static String get authRevokeAll => '/auth/revoke-all'; // Added
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 2. ANCHORS (11 endpoints)
@@ -53,11 +56,13 @@ class AppConfig {
   static String userFollowing(String userId) => '/users/$userId/following';
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 4. USER PROFILE (9 endpoints)
+  // 4. USER PROFILE (10 endpoints)
   // ═══════════════════════════════════════════════════════════════════════════
   static String user(String id) => '/users/$id';
   static String userByUsername(String username) => '/users/username/$username';
   static String get usersMe => '/users/me';
+  static String userPinned(String id) => '/users/$id/pinned'; // Added
+
   static String userAnchors(String userId) => '/users/$userId/anchors';
   static String userLikes(String userId) => '/users/$userId/likes';
   static String get myLikes => '/users/me/likes';
@@ -103,7 +108,6 @@ class AppConfig {
   // Google OAuth - Server Client ID (from Firebase Console)
   static String get googleServerClientId =>
       '653037413028-j0b95j6pgstspoonbq09cbfpkgkn2r7a.apps.googleusercontent.com';
-
   // ═══════════════════════════════════════════════════════════════════════════
   // FEATURE FLAGS
   // ═══════════════════════════════════════════════════════════════════════════

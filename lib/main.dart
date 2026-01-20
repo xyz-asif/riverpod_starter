@@ -1,4 +1,3 @@
-// lib/main.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,10 +7,23 @@ import 'package:pod/core/di/locator.dart';
 import 'package:pod/core/routing/app_router.dart';
 import 'package:pod/core/utils/logger.dart';
 import 'package:pod/core/theme/app_theme.dart';
+import 'package:pod/core/theme/theme_provider.dart'; // Ensure this is present
+import 'package:firebase_core/firebase_core.dart';
+import 'package:pod/firebase_options.dart';
 
 void main() async {
   // Ensure Flutter is initialized
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize Firebase
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    Logger.i('Firebase initialized successfully');
+  } catch (e) {
+    Logger.e('Firebase initialization failed', e);
+  }
 
   // Initialize app configuration - CHANGE THIS LINE ONLY FOR DIFFERENT ENVIRONMENTS
   AppConfig.init(Environment.dev);
@@ -57,22 +69,34 @@ class MyApp extends ConsumerWidget {
     final scaffoldMessengerKey = ref.watch(scaffoldMessengerKeyProvider);
 
     // ✅ Initialize ScreenUtil FIRST
+    // Watch theme controller
+    final themeState = ref.watch(themeControllerProvider);
+    final themeMode = themeState.when(
+      data: (mode) => switch (mode) {
+        AppThemeMode.dark => ThemeMode.dark,
+        AppThemeMode.light => ThemeMode.light,
+        AppThemeMode.system => ThemeMode.system,
+      },
+      error: (_, __) => ThemeMode.system,
+      loading: () => ThemeMode.system,
+    );
+
     return ScreenUtilInit(
-      // Design size from your Figma/XD designs
-      designSize: const Size(393, 852), // iPhone 14 Pro
+      designSize: const Size(375, 812),
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
         return MaterialApp.router(
-          title: AppConfig.appName,
-          debugShowCheckedModeBanner: AppConfig.isDebug,
+          title: 'Anchor',
+          debugShowCheckedModeBanner: false,
+
+          // Theme Configuration
+          themeMode: themeMode,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+
           routerConfig: router,
           scaffoldMessengerKey: scaffoldMessengerKey,
-
-          // ✅ Theme WITHOUT ScreenUtil (uses fixed values)
-          theme: AppTheme.theme,
-          darkTheme: AppTheme.darkTheme,
-          themeMode: ThemeMode.light,
 
           // Dismiss keyboard when tapping outside
           builder: (context, child) => GestureDetector(

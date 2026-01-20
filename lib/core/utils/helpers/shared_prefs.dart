@@ -15,6 +15,7 @@ class SharedPrefsHelper {
   static const _tokenKey = 'auth_token';
   static const _sessionKey = 'session_id';
   static const _isLoggedInKey = 'is_logged_in';
+  static const _hasSeenOnboardingKey = 'has_seen_onboarding';
 
   late final SharedPreferences _prefs;
 
@@ -38,6 +39,13 @@ class SharedPrefsHelper {
   Future<void> setLoggedIn(bool value) async =>
       _prefs.setBool(_isLoggedInKey, value);
 
+  // Onboarding state
+  Future<bool> hasSeenOnboarding() async =>
+      _prefs.getBool(_hasSeenOnboardingKey) ?? false;
+
+  Future<void> setHasSeenOnboarding() async =>
+      _prefs.setBool(_hasSeenOnboardingKey, true);
+
   // Clear all
   Future<void> clearAll() async {
     await _prefs.clear();
@@ -52,6 +60,11 @@ class SharedPrefsHelper {
   Future<String?> getRefreshToken() async {
     return _prefs.getString('refresh_token');
   }
+
+  // Theme support
+  Future<String?> getThemeMode() async => _prefs.getString('app_theme_mode');
+  Future<void> setThemeMode(String mode) async =>
+      _prefs.setString('app_theme_mode', mode);
 
   Future<void> clearAuth() async {
     await Future.wait([

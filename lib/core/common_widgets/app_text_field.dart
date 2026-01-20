@@ -81,23 +81,28 @@ class AppTextField extends StatelessWidget {
             fillColor: enabled ? AppColors.white : AppColors.background,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: AppColors.border),
+              borderSide: BorderSide(color: AppColors.border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: AppColors.border),
+              borderSide: BorderSide(color: AppColors.border),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: AppColors.primary, width: 2),
+              borderSide: const BorderSide(
+                  color: AppColors.primary,
+                  width:
+                      2), // primary is const, so keep const if specific color, but wait, primary is const.
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: AppColors.error, width: 2),
+              borderSide: const BorderSide(
+                  color: AppColors.error, width: 2), // error is const
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: AppColors.error, width: 2),
+              borderSide: const BorderSide(
+                  color: AppColors.error, width: 2), // error is const
             ),
           ),
           style: TextStyle(

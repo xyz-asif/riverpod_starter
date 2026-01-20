@@ -1,7 +1,8 @@
 // lib/core/routing/app_router.dart
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-// import 'package:pod/features/auth/login_screen.dart';
+import 'package:pod/features/auth/screens/login_screen.dart';
+import 'package:pod/features/auth/screens/username_setup_screen.dart';
 import 'package:pod/features/splash/splash_screen.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:pod/core/di/locator.dart';
@@ -32,16 +33,24 @@ GoRouter appRouter(AppRouterRef ref) {
       // Check auth state for other routes
       final prefs = await ref.read(sharedPrefsProvider.future);
       final isLoggedIn = await prefs.isLoggedIn();
-      final isAuthRoute =
-          currentPath == Routes.login || currentPath == Routes.login;
+      final hasSeenOnboarding = await prefs.hasSeenOnboarding();
+      final isAuthRoute = currentPath == Routes.login;
+      final isOnboardingRoute = currentPath == Routes.onboarding;
 
-      // Redirect logic for protected routes
-      if (!isLoggedIn && !isAuthRoute) {
-        return Routes.login; // Not logged in → go to login
+      // 1. If not seen onboarding, go to onboarding (unless already there)
+      if (!hasSeenOnboarding && !isLoggedIn) {
+        if (isOnboardingRoute) return null;
+        return Routes.onboarding;
       }
 
-      if (isLoggedIn && isAuthRoute) {
-        return Routes.home; // Already logged in → go to home
+      // 2. If seen onboarding but not logged in, go to login (unless already there or on onboarding)
+      if (!isLoggedIn && !isAuthRoute && !isOnboardingRoute) {
+        return Routes.login;
+      }
+
+      // 3. If logged in, go home (if trying to access auth or onboarding)
+      if (isLoggedIn && (isAuthRoute || isOnboardingRoute)) {
+        return Routes.home;
       }
 
       return null; // No redirect needed
@@ -64,6 +73,16 @@ GoRouter appRouter(AppRouterRef ref) {
       //   path: Routes.login,
       //   name: 'login',
       //   builder: (context, state) => const LoginScreen(),
+      // ),
+      // GoRoute(
+      //   path: Routes.setUsername,
+      //   name: 'set-username',
+      //   builder: (context, state) => const UsernameSetupScreen(),
+      // ),
+      // GoRoute(
+      //   path: Routes.onboarding,
+      //   name: 'onboarding',
+      //   builder: (context, state) => const OnboardingScreen(),
       // ),
     ],
 
@@ -110,7 +129,7 @@ class ErrorScreen extends StatelessWidget {
               const SizedBox(height: 32),
 
               // Error Title
-              const Text(
+              Text(
                 'Oops! Something went wrong',
                 style: TextStyle(
                   fontSize: 24,
@@ -125,7 +144,7 @@ class ErrorScreen extends StatelessWidget {
               // Error Message
               Text(
                 error?.toString() ?? 'Page not found',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   color: AppColors.textSecondary,
                 ),
